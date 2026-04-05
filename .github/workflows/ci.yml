@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Salesforce CLI
+        run: npm install --global @salesforce/cli
+
+      - name: Validate project structure
+        shell: bash
+        run: |
+          test -f sfdx-project.json
+          test -f README.md
+          test -f LICENSE
+          test -f force-app/main/default/flows/Opportunities_for_Main_Stage_Analytics.flow-meta.xml
+          test -f force-app/main/default/flows/Consent_Capture_for_Main_Stage_Analytics.flow-meta.xml
+          test -f force-app/main/default/flows/New_Account_Contact.flow-meta.xml
+          test -f force-app/main/default/flows/Flow_Pro_Error_Messaging.flow-meta.xml
+          test -f force-app/main/default/objects/Error_Log__c/Error_Log__c.object-meta.xml
+          test -d docs/imagens
+
+      - name: Salesforce CLI smoke test
+        run: sf --version
